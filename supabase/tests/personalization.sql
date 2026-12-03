@@ -81,9 +81,18 @@ do $$ declare address uuid; product uuid; variant uuid; quoted uuid; placed uuid
   begin perform public.submit_product_review(product,5,'Mượn đơn của A'); raise exception 'FAIL another buyer'; exception when sqlstate 'PT403' then null; end;
   perform set_config('request.jwt.claim.sub','93000000-0000-4000-8000-000000000001',true);
   perform public.submit_product_review(product,4,'  Đúng mô tả  ');
-  perform public.submit_product_review(product,5,'Mặc đẹp');
+  perform public.submit_product_review(product,4,'Đúng mô tả');
+  begin perform public.submit_product_review(product,5,'Mặc đẹp'); raise exception 'FAIL review edited'; exception when sqlstate 'PT409' then
+    if sqlerrm<>'SF_REVIEW_ALREADY_SUBMITTED' then raise; end if; end;
   if (select count(*) from public.product_reviews where product_id=product)<>1 then raise exception 'FAIL duplicate reviews'; end if;
-  if (public.get_product_reviews(product)->>'average')::numeric<>5 then raise exception 'FAIL average'; end if;
+  if (public.get_product_reviews(product)->>'count')::int<>0 then raise exception 'FAIL pending public review'; end if;
+  if public.get_product_reviews(product)#>>'{my_review,moderation_status}'<>'pending' then raise exception 'FAIL own pending review'; end if;
+  begin perform public.moderate_product_review((public.get_product_reviews(product)#>>'{my_review,id}')::uuid,'approved',0,'');
+    raise exception 'FAIL customer moderation'; exception when sqlstate 'PT403' then null; end;
+  perform set_config('request.jwt.claim.sub','93000000-0000-4000-8000-000000000003',true);
+  perform public.moderate_product_review((select id from public.product_reviews where product_id=product),'approved',0,'');
+  perform set_config('request.jwt.claim.sub','93000000-0000-4000-8000-000000000001',true);
+  if (public.get_product_reviews(product)->>'average')::numeric<>4 then raise exception 'FAIL approved average'; end if;
   if public.get_product_reviews(product)#>'{items,0}' ?| array['user_id','email','phone'] then raise exception 'FAIL reviewer privacy'; end if;
 end $$;
 

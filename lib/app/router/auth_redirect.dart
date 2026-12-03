@@ -6,10 +6,12 @@ String authDestination(String? requested) {
   }
   if (const {
         '/',
+        '/explore',
         '/ai',
         '/ai/photo',
         '/favorites',
         '/admin/users',
+        '/admin/reviews',
         '/account',
         '/account/profile',
         '/account/orders',
@@ -33,6 +35,25 @@ String authDestination(String? requested) {
           RegExp(r'^/admin/(products|categories)/[a-zA-Z0-9_-]{1,80}/edit$')
               .hasMatch(uri.path))) {
     return uri.path;
+  }
+  if (uri.path == '/account/orders' &&
+      uri.queryParameters.length == 1 &&
+      const {
+        'all',
+        'processing',
+        'shipping',
+        'completed',
+        'cancelled',
+      }.contains(uri.queryParameters['status'])) {
+    return uri.toString();
+  }
+  if (uri.path == '/explore' &&
+      uri.queryParametersAll.entries.every(
+        (entry) =>
+            const {'category', 'collection'}.contains(entry.key) &&
+            entry.value.length == 1,
+      )) {
+    return uri.toString();
   }
   if (RegExp(r'^/products/[a-zA-Z0-9_-]{1,80}$').hasMatch(uri.path) &&
       uri.queryParametersAll.entries.every(

@@ -1,15 +1,18 @@
 # Smart Fashion
 
-Nhóm bắt đầu clone tại [quy trình làm việc ba thành viên](docs/team-workflow.md)
-và [bàn giao baseline 10/11/2026](docs/team-handoff.md). Nếu main còn chỉ có
-README khởi đầu, clone nhánh `chore/project-setup` để review/chạy thử; sau PR
-được review và merge, tạo nhánh tính năng từ main mới nhất.
+Nhóm clone nhánh `main` đã tích hợp và tạo nhánh riêng khi tiếp tục phát triển.
+Xem [quy trình làm việc ba thành viên](docs/team-workflow.md) và
+[hồ sơ chốt Sprint 2 ngày 03/12/2026](docs/management/sprint-2-closeout.md).
+Tài liệu [baseline 10/11/2026](docs/team-handoff.md) là bản bàn giao lịch sử.
 
 Ứng dụng mua sắm thời trang và tư vấn phối đồ cho đồ án VKU. Repository này
-đã có nền Flutter, database/RLS, đăng ký/đăng nhập và Home/catalog Supabase theo Figma.
-Home/catalog có tìm/lọc/sắp xếp; chi tiết có chọn biến thể và giỏ Supabase theo tài khoản.
-Chưa triển khai checkout/đơn, AI hoặc admin. Màn tài khoản hiện tối thiểu;
-chưa có chỉnh sửa hồ sơ/avatar.
+đã có Auth/Profile, catalog/tìm kiếm/biến thể, giỏ/địa chỉ, checkout COD và đơn hàng,
+AI tư vấn từ nhu cầu/ảnh/hội thoại, yêu thích, đánh giá sau mua và quản trị.
+Gemini được gọi qua Supabase Edge Function, khóa bí mật chỉ nằm phía server.
+Bản nâng cấp 0.1.12 bổ sung giao diện admin riêng, thống kê đơn đã giao,
+hàng mới/bán chạy và đánh giá chờ admin duyệt. Xem
+[bàn giao giao diện và đánh giá](docs/commerce-polish-0.1.12.md);
+trạng thái đã merge hay còn chờ review xem trực tiếp ở Pull requests.
 
 ## Bắt đầu để hiểu đồ án
 

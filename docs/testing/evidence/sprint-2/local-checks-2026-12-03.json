@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-03",
+  "timezone": "Asia/Saigon",
+  "app_version": "0.1.12+13",
+  "branch": "feat/admin-workspace-navigation",
+  "base_main": "321d23f",
+  "format": {
+    "command": "dart format --output=none --set-exit-if-changed lib test tool",
+    "result": "PASS",
+    "files": 160,
+    "changed": 0
+  },
+  "analyze": {
+    "command": "flutter analyze --no-pub",
+    "result": "PASS",
+    "issues": 0
+  },
+  "flutter": {
+    "command": "flutter test --no-pub --reporter=json",
+    "passed": 259,
+    "failed": 0,
+    "skipped": 1,
+    "skip_reason": "real Supabase checkout, recovery, account isolation and state transitions requires disposable local bootstrap"
+  },
+  "ai": {
+    "command": "node --test supabase/functions/ai-outfits/*.test.mjs",
+    "passed": 34,
+    "failed": 0
+  },
+  "android": {
+    "command": "flutter build apk --debug --no-pub",
+    "result": "PASS",
+    "apk_sha256": "e3abb3f0d58c3f40932571ff581ae61908980deb3abd448c3ea0fc71940a493f"
+  },
+  "web": {
+    "command": "flutter build web --no-pub",
+    "result": "PASS",
+    "index_sha256": "fed7e10d489bc3ec2d7425d80fce0b8225ed107ebf96fa6de579c31c0ead59ba"
+  },
+  "new_sql_and_rest": "Updated for immutable moderated reviews; execution on disposable Supabase is tracked separately in PR CI. Not rerun on shared cloud in this closeout.",
+  "device": "Owner previously confirmed Android smoke in chat; not a new installation or UAT on 2026-12-03.",
+  "peer_review": "New PR approval pending; historical approvals listed separately."
+}

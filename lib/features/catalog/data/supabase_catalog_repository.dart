@@ -93,7 +93,7 @@ class SupabaseCatalogRepository implements CatalogRepository {
       final page = await backend
           .from('products')
           .select(
-            'id,code,category_id,name,description,material,price_vnd,image_paths,categories!inner(is_active),product_variants(id,sku,size,color,stock)',
+            'id,code,category_id,name,description,material,price_vnd,image_paths,new_arrival_until,categories!inner(is_active),product_variants(id,sku,size,color,stock)',
           )
           .eq('is_visible', true)
           .eq('categories.is_active', true)
@@ -121,7 +121,7 @@ class SupabaseCatalogRepository implements CatalogRepository {
       final row = await backend
           .from('products')
           .select(
-            'id,code,category_id,name,description,material,price_vnd,image_paths,categories!inner(is_active),product_variants(id,sku,size,color,stock)',
+            'id,code,category_id,name,description,material,price_vnd,image_paths,new_arrival_until,categories!inner(is_active),product_variants(id,sku,size,color,stock)',
           )
           .eq('id', id)
           .eq('is_visible', true)
@@ -180,6 +180,9 @@ CatalogProduct productFromJson(
     description: _text(row, 'description', allowEmpty: true),
     material: _text(row, 'material', allowEmpty: true),
     priceVnd: _integer(row, 'price_vnd', minimum: 1),
+    newArrivalUntil: row['new_arrival_until'] is String
+        ? DateTime.tryParse(row['new_arrival_until'] as String)
+        : null,
     imageUrls: images.map((path) {
       if (path is! String || path.trim().isEmpty) {
         throw const FormatException('Invalid image');

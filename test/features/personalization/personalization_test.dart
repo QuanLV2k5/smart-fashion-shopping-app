@@ -207,12 +207,18 @@ void main() {
     expect(repo.page.mine?.rating, 5);
   });
 
-  testWidgets('review edit loads previous text and rating', (tester) async {
+  testWidgets('existing review is read-only and cannot be submitted twice', (
+    tester,
+  ) async {
     final repo = FakePersonalizationRepository()
       ..page = reviewPage(eligible: true, stars: 4, body: 'Đánh giá trước');
     await pumpPersonalization(tester, repo, '/products/SF01/review');
     expect(find.text('Đánh giá trước'), findsOneWidget);
-    expect(find.text('Cập nhật đánh giá'), findsOneWidget);
+    expect(
+      find.text('Mỗi sản phẩm chỉ được đánh giá một lần.'),
+      findsOneWidget,
+    );
+    expect(find.byType(TextField), findsNothing);
   });
 
   testWidgets('changing account clears review draft and ignores late success', (
@@ -258,13 +264,7 @@ void main() {
     await tester.pumpAndSettle();
     auth.setUser(accountB);
     await tester.pumpAndSettle();
-    expect(find.text('Phiên làm việc đã thay đổi.'), findsOneWidget);
-    expect(
-      tester
-          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Xác nhận'))
-          .onPressed,
-      isNull,
-    );
+    expect(find.byKey(const ValueKey('admin-navigation')), findsNothing);
     expect(repo.writes, 0);
   });
 
@@ -273,7 +273,8 @@ void main() {
   ) async {
     final repo = FakePersonalizationRepository();
     await pumpPersonalization(tester, repo, '/admin/users/customer-b');
-    expect(find.text('Mục này chỉ dành cho quản trị viên.'), findsOneWidget);
+    expect(find.text('Đơn hàng của tôi'), findsOneWidget);
+    expect(find.byKey(const ValueKey('admin-navigation')), findsNothing);
     expect(repo.userReads, 0);
   });
 
@@ -316,23 +317,24 @@ void main() {
       final repo = FakePersonalizationRepository()
         ..page = reviewPage(eligible: true);
       repo.saved['user-a'] = [FavoriteEntry('SF01', product())];
-      final container = await pumpPersonalization(
-        tester,
-        repo,
-        '/favorites',
-        admin: true,
-      );
+      final container = await pumpPersonalization(tester, repo, '/favorites');
       expect(tester.takeException(), isNull);
-      for (final route in [
-        '/products/SF01/reviews',
-        '/products/SF01/review',
-        '/admin/users',
-        '/admin/users/customer-b',
-      ]) {
+      for (final route in ['/products/SF01/reviews', '/products/SF01/review']) {
         container.read(appRouterProvider).go(route);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: route);
       }
+      await tester.pumpWidget(const SizedBox.shrink());
+      final adminContainer = await pumpPersonalization(
+        tester,
+        repo,
+        '/admin/users',
+        admin: true,
+      );
+      adminContainer.read(appRouterProvider).go('/admin/users/customer-b');
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
     });
   }
 }

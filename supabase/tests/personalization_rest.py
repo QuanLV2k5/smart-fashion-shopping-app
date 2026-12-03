@@ -99,6 +99,16 @@ def run(status):
     rpc("submit_product_review", b, review, code=403, error="SF_REVIEW_PURCHASE_REQUIRED")
     rpc("submit_product_review", a, review, code=204)
     rpc("submit_product_review", a, review, code=204)
+    rpc("submit_product_review", a, {**review, "p_rating": 1}, code=409,
+        error="SF_REVIEW_ALREADY_SUBMITTED")
+    own_review = rpc("get_product_reviews", a, {"p_product_id": pid})["my_review"]
+    expect(own_review["moderation_status"] == "pending", "new review awaits moderation")
+    expect(rpc("get_product_reviews", data={"p_product_id": pid})["count"] == 0,
+           "pending review must not be public")
+    moderation = {"p_review_id": own_review["id"], "p_status": "approved",
+                  "p_expected_version": 0, "p_note": ""}
+    rpc("moderate_product_review", a, moderation, code=403, error="SF_FORBIDDEN")
+    rpc("moderate_product_review", admin, moderation, code=204)
     public_reviews = rpc("get_product_reviews", data={"p_product_id": pid})
     expect(public_reviews["count"] == 1 and public_reviews["average"] == 5, "verified review/retry/rating")
     expect(not ({"user_id", "email", "phone"} & public_reviews["items"][0].keys()), "public reviewer privacy")

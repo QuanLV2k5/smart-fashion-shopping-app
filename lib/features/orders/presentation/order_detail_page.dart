@@ -12,6 +12,8 @@ import 'admin_orders_gate.dart';
 import 'checkout_page.dart';
 import 'my_orders_page.dart';
 import 'orders_providers.dart';
+import 'widgets/order_widgets.dart';
+import '../../sales/presentation/sales_providers.dart';
 
 class OrderDetailPage extends ConsumerWidget {
   const OrderDetailPage({required this.orderId, this.admin = false, super.key});
@@ -162,6 +164,8 @@ class _DetailState extends ConsumerState<_Detail> {
       if (!_active) return;
       _pending = null;
       ref.invalidate(ordersListProvider);
+      ref.invalidate(adminSalesProvider);
+      ref.invalidate(bestSellersProvider);
       ref.invalidate(provider);
     } on OrdersFailure catch (error) {
       if (!_active) return;
@@ -200,6 +204,7 @@ class _DetailState extends ConsumerState<_Detail> {
     final state = ref.watch(provider);
     final detail = state.asData?.value;
     final pending = _pending;
+    final reviewProducts = <String>{};
     final actions =
         detail?.allowed
             .where((status) => widget.admin || status == OrderStatus.cancelled)
@@ -223,8 +228,38 @@ class _DetailState extends ConsumerState<_Detail> {
             ),
           ],
           if (detail != null) ...[
-            ShopNotice(detail.status.label),
-            for (final line in detail.lines) OrderLineTile(line),
+            OrderStatusHeader(detail.status),
+            const SizedBox(height: 20),
+            Text(
+              'Sản phẩm trong đơn',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            for (final line in detail.lines) ...[
+              OrderProductRow(line),
+              if (!widget.admin &&
+                  detail.status == OrderStatus.completed &&
+                  line.productId != null &&
+                  reviewProducts.add(line.productId!))
+                DeliveredProductActions(
+                  line,
+                  onReview: () async {
+                    await context.push(
+                      '/products/${line.productId}/${line.reviewStatus == null ? 'review' : 'reviews'}',
+                    );
+                    if (mounted) ref.invalidate(provider);
+                  },
+                ),
+            ],
+            if (!widget.admin && detail.status == OrderStatus.completed)
+              Align(
+                alignment: Alignment.centerRight,
+                child: BuyAgainButton(orderId: detail.id),
+              ),
+            const SizedBox(height: 16),
+            Text(
+              'Thông tin giao hàng',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             ShopNotice(
               '${detail.delivery.name} · ${detail.delivery.phone}\n${detail.delivery.address}',
             ),
@@ -275,7 +310,7 @@ class _DetailState extends ConsumerState<_Detail> {
 String _actionLabel(OrderStatus status) => switch (status) {
   OrderStatus.confirmed => 'Xác nhận đơn hàng',
   OrderStatus.shipping => 'Bắt đầu giao hàng',
-  OrderStatus.completed => 'Hoàn tất đơn hàng',
+  OrderStatus.completed => 'Xác nhận đã giao',
   OrderStatus.cancelled => 'Hủy đơn',
   OrderStatus.pending => status.label,
 };

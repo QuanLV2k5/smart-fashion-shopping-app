@@ -1,0 +1,113 @@
+{
+  "26": {
+    "pr_url": "https://github.com/QuanLV2k5/smart-fashion-shopping-app/pull/26",
+    "head": "282aac597e8f0325c01484e64421cc3ae60c9e8b",
+    "merged_at": "2026-11-22T05:12:35Z",
+    "approvals": [
+      {
+        "login": "TranLenguyenHai",
+        "state": "APPROVED",
+        "commit": "282aac597e8f0325c01484e64421cc3ae60c9e8b"
+      }
+    ],
+    "checks": [
+      {
+        "name": "check-and-build",
+        "conclusion": "success",
+        "url": "https://github.com/QuanLV2k5/smart-fashion-shopping-app/actions/runs/44987148519/job/137102095917"
+      },
+      {
+        "name": "check-and-build",
+        "conclusion": "success",
+        "url": "https://github.com/QuanLV2k5/smart-fashion-shopping-app/actions/runs/44987146303/job/137100096829"
+      }
+    ]
+  },
+  "29": {
+    "pr_url": "https://github.com/QuanLV2k5/smart-fashion-shopping-app/pull/29",
+    "head": "b13c1bc12f2eaf5b12e23a1f6a845050547791a0",
+    "merged_at": "2026-11-25T03:48:37Z",
+    "approvals": [
+      {
+        "login": "DinhCongPhuc",
+        "state": "APPROVED",
+        "commit": "b13c1bc12f2eaf5b12e23a1f6a845050547791a0"
+      }
+    ],
+    "checks": [
+      {
+        "name": "check-and-build",
+        "conclusion": "success",
+        "url": "https://github.com/QuanLV2k5/smart-fashion-shopping-app/actions/runs/45218893077/job/137847469618"
+      },
+      {
+        "name": "check-and-build",
+        "conclusion": "success",
+        "url": "https://github.com/QuanLV2k5/smart-fashion-shopping-app/actions/runs/45218881604/job/137847406184"
+      }
+    ]
+  },
+  "30": {
+    "pr_url": "https://github.com/QuanLV2k5/smart-fashion-shopping-app/pull/30",
+    "head": "cb96dc47f4605cb0f168a1af57611658d17ecb41",
+    "merged_at": "2026-11-23T00:54:07Z",
+    "approvals": [
+      {
+        "login": "QuanLV2k5",
+        "state": "APPROVED",
+        "commit": "cb96dc47f4605cb0f168a1af57611658d17ecb41"
+      }
+    ],
+    "checks": [
+      {
+        "name": "check-and-build",
+        "conclusion": "success",
+        "url": "https://github.com/QuanLV2k5/smart-fashion-shopping-app/actions/runs/45025929639/job/137218910531"
+      },
+      {
+        "name": "check-and-build",
+        "conclusion": "success",
+        "url": "https://github.com/QuanLV2k5/smart-fashion-shopping-app/actions/runs/45025935378/job/137218880660"
+      },
+      {
+        "name": "orders-supabase-local",
+        "conclusion": "success",
+        "url": "https://github.com/QuanLV2k5/smart-fashion-shopping-app/actions/runs/45025935558/job/137218852759"
+      }
+    ]
+  },
+  "31": {
+    "pr_url": "https://github.com/QuanLV2k5/smart-fashion-shopping-app/pull/31",
+    "head": "f7b3ae183d10d8b32c1b192a62bedb395a4b8e21",
+    "merged_at": "2026-11-23T14:31:50Z",
+    "approvals": [
+      {
+        "login": "TranLenguyenHai",
+        "state": "APPROVED",
+        "commit": "f7b3ae183d10d8b32c1b192a62bedb395a4b8e21"
+      }
+    ],
+    "checks": [
+      {
+        "name": "personalization-supabase-local",
+        "conclusion": "success",
+        "url": "https://github.com/QuanLV2k5/smart-fashion-shopping-app/actions/runs/45189513219/job/137743842535"
+      },
+      {
+        "name": "orders-supabase-local",
+        "conclusion": "success",
+        "url": "https://github.com/QuanLV2k5/smart-fashion-shopping-app/actions/runs/45189513071/job/137743842186"
+      },
+      {
+        "name": "check-and-build",
+        "conclusion": "success",
+        "url": "https://github.com/QuanLV2k5/smart-fashion-shopping-app/actions/runs/45189512772/job/137743840680"
+      },
+      {
+        "name": "check-and-build",
+        "conclusion": "success",
+        "url": "https://github.com/QuanLV2k5/smart-fashion-shopping-app/actions/runs/45189502007/job/137743811366"
+      }
+    ]
+  }
+}

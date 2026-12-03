@@ -585,7 +585,7 @@ class _AdminProductFormPageState extends ConsumerState<AdminProductFormPage> {
     );
     if (mounted) {
       try {
-        context.pop();
+        context.canPop() ? context.pop() : context.go('/admin/products');
       } catch (_) {
         if (Navigator.of(context).canPop()) {
           Navigator.of(context).pop();
@@ -685,7 +685,9 @@ class _AdminProductFormPageState extends ConsumerState<AdminProductFormPage> {
                         ),
                         const SizedBox(height: AppSpacing.md),
                         FilledButton(
-                          onPressed: () => context.pop(),
+                          onPressed: () => context.canPop()
+                              ? context.pop()
+                              : context.go('/admin/products'),
                           child: const Text('Quay lại danh sách'),
                         ),
                       ],
@@ -730,7 +732,9 @@ class _AdminProductFormPageState extends ConsumerState<AdminProductFormPage> {
           elevation: 0,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_rounded, color: AppColors.ink),
-            onPressed: () => context.pop(),
+            onPressed: () => context.canPop()
+                ? context.pop()
+                : context.go('/admin/products'),
           ),
         ),
         body: SingleChildScrollView(
@@ -951,8 +955,11 @@ class _AdminProductFormPageState extends ConsumerState<AdminProductFormPage> {
                 const SizedBox(height: AppSpacing.lg),
 
                 // Danh sách ảnh sản phẩm & Upload
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 12,
+                  runSpacing: 8,
                   children: [
                     Text(
                       'Hình ảnh sản phẩm (${_imagePaths.length})',
@@ -1030,8 +1037,11 @@ class _AdminProductFormPageState extends ConsumerState<AdminProductFormPage> {
                 const SizedBox(height: AppSpacing.lg),
 
                 // Danh sách biến thể (Variants)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 12,
+                  runSpacing: 8,
                   children: [
                     Text(
                       'Biến thể & Tồn kho (${_variants.length})',
