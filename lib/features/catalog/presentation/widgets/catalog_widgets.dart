@@ -255,6 +255,32 @@ class ProductGrid extends StatelessWidget {
                               right: 4,
                               child: FavoriteButton(productId: product.id),
                             ),
+                            if (product.isNew)
+                              Positioned(
+                                top: 8,
+                                left: 8,
+                                right: 48,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primary,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: const Text(
+                                    'Mới về',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ),
                             if (!product.inStock)
                               Positioned(
                                 left: 8,

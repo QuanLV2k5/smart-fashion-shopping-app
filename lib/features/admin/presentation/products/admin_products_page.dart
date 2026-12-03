@@ -6,6 +6,8 @@ import '../../../../core/theme/app_tokens.dart';
 import '../../domain/admin_models.dart';
 import '../admin_providers.dart';
 import '../widgets/admin_widgets.dart';
+import '../widgets/delete_catalog_button.dart';
+import 'admin_product_photo.dart';
 
 class AdminProductsPage extends ConsumerStatefulWidget {
   const AdminProductsPage({super.key});
@@ -52,10 +54,7 @@ class _AdminProductsPageState extends ConsumerState<AdminProductsPage> {
           ),
           backgroundColor: AppColors.ivory,
           elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.ink),
-            onPressed: () => context.pop(),
-          ),
+          automaticallyImplyLeading: false,
         ),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () => context.push('/admin/products/new'),
@@ -278,10 +277,6 @@ class _ProductAdminCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final imagePath = product.imagePaths.isNotEmpty
-        ? product.imagePaths.first
-        : null;
-
     return InkWell(
       onTap: () =>
           context.push('/admin/products/${product.id}/edit', extra: product),
@@ -303,20 +298,7 @@ class _ProductAdminCard extends ConsumerWidget {
                 width: 64,
                 height: 64,
                 color: AppColors.sage,
-                child: imagePath != null && imagePath.startsWith('http')
-                    ? Image.network(
-                        imagePath,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => const Icon(
-                          Icons.image_not_supported_outlined,
-                          color: AppColors.muted,
-                        ),
-                      )
-                    : const Icon(
-                        Icons.checkroom_outlined,
-                        color: AppColors.primary,
-                        size: 28,
-                      ),
+                child: AdminProductPhoto(product: product),
               ),
             ),
             const SizedBox(width: AppSpacing.md),
@@ -325,7 +307,9 @@ class _ProductAdminCard extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  Wrap(
+                    spacing: AppSpacing.xs,
+                    runSpacing: 4,
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -345,7 +329,6 @@ class _ProductAdminCard extends ConsumerWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(width: AppSpacing.xs),
                       AdminStatusBadge(
                         label: product.isVisible ? 'Đang bán' : 'Đã ẩn',
                         isActive: product.isVisible,
@@ -381,24 +364,31 @@ class _ProductAdminCard extends ConsumerWidget {
               ),
             ),
             // Nút ẩn/hiện nhanh
-            IconButton(
-              icon: Icon(
-                product.isVisible
-                    ? Icons.visibility_outlined
-                    : Icons.visibility_off_outlined,
-                size: 20,
-                color: product.isVisible ? AppColors.primary : AppColors.muted,
-              ),
-              tooltip: product.isVisible ? 'Ẩn sản phẩm' : 'Hiện sản phẩm',
-              onPressed: () async {
-                final controller = ref.read(
-                  adminProductControllerProvider.notifier,
-                );
-                await controller.toggleVisibility(
-                  product.id,
-                  !product.isVisible,
-                );
-              },
+            Column(
+              children: [
+                DeleteCatalogButton(id: product.id, name: product.name),
+                IconButton(
+                  icon: Icon(
+                    product.isVisible
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                    size: 20,
+                    color: product.isVisible
+                        ? AppColors.primary
+                        : AppColors.muted,
+                  ),
+                  tooltip: product.isVisible ? 'Ẩn sản phẩm' : 'Hiện sản phẩm',
+                  onPressed: () async {
+                    final controller = ref.read(
+                      adminProductControllerProvider.notifier,
+                    );
+                    await controller.toggleVisibility(
+                      product.id,
+                      !product.isVisible,
+                    );
+                  },
+                ),
+              ],
             ),
           ],
         ),

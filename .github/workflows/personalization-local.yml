@@ -42,6 +42,8 @@ jobs:
           psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f supabase/tests/cart_verification.sql
           psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f supabase/tests/ai_rate_limit.sql
           psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f supabase/tests/personalization.sql
+          psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f supabase/tests/catalog_sales.sql
+          psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f supabase/tests/storefront_reviews.sql
       - name: Auth JWT, REST, Storage and blocked existing-session tests
         run: python3 supabase/tests/personalization_rest.py --bootstrap "$RUNNER_TEMP/q06-status.json"
       - name: Stop disposable Supabase

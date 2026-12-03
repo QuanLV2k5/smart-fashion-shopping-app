@@ -4,7 +4,7 @@ enum OrderStatus {
   pending('Chờ xác nhận'),
   confirmed('Đã xác nhận'),
   shipping('Đang giao'),
-  completed('Hoàn tất'),
+  completed('Đã giao'),
   cancelled('Đã hủy');
 
   const OrderStatus(this.label);
@@ -15,7 +15,10 @@ enum OrderStatus {
 
 class OrderSummary {
   OrderSummary.fromJson(OrderJson json)
-    : id = orderField<String>(json, 'id'),
+    : products = (json['products'] as List? ?? [])
+          .map((p) => OrderLine.fromJson(orderObject(p)))
+          .toList(),
+      id = orderField<String>(json, 'id'),
       number = orderField<String>(json, 'order_number'),
       status = OrderStatus.parse(orderField<String>(json, 'status')),
       total = orderField<int>(json, 'total_vnd'),
@@ -28,6 +31,7 @@ class OrderSummary {
   final OrderStatus status;
   final int total, lineCount;
   final List<String> names;
+  final List<OrderLine> products;
 }
 
 class OrdersResult {
@@ -114,6 +118,7 @@ class OrderChange {
 }
 
 abstract interface class OrdersRepository {
+  Future<void> reorder(String userId, String orderId, String requestId);
   Future<OrdersResult> list(
     String userId,
     String filter,

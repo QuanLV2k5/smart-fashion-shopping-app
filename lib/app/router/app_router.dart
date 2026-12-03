@@ -13,6 +13,8 @@ import '../../features/auth/presentation/login_page.dart';
 import '../../features/auth/presentation/register_page.dart';
 import '../../features/profile/presentation/profile_page.dart';
 import 'auth_redirect.dart';
+import '../../features/admin/presentation/admin_workspace.dart';
+import '../../features/personalization/presentation/personalization_providers.dart';
 import '../../features/ai/presentation/ai_page.dart';
 import '../../features/ai/presentation/photo_outfit_page.dart';
 import '../../features/addresses/presentation/addresses_page.dart';
@@ -26,6 +28,7 @@ import '../../features/admin/presentation/products/admin_product_form_page.dart'
 import '../../features/personalization/presentation/favorites_page.dart';
 import '../../features/personalization/presentation/reviews_page.dart';
 import '../../features/personalization/presentation/admin_users_page.dart';
+import '../../features/personalization/presentation/admin_reviews_page.dart';
 import '../../features/orders/presentation/checkout_page.dart';
 import '../../features/orders/presentation/my_orders_page.dart';
 import '../../features/orders/presentation/order_detail_page.dart';
@@ -34,6 +37,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier(0);
   // Phiên thay đổi thì chạy lại redirect, không tạo router mới/mất lịch sử.
   ref.listen(authenticatedUserIdProvider, (_, _) => refresh.value++);
+  ref.listen(accountAccessProvider, (_, _) => refresh.value++);
   final router = GoRouter(
     initialLocation: '/',
     refreshListenable: refresh,
@@ -88,24 +92,126 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             : '/account';
         return '/login?next=${Uri.encodeComponent(destination)}';
       }
-      if (user != null && authForm) {
-        return authDestination(state.uri.queryParameters['next']);
+      if (user == null && path == '/workspace') return '/login';
+      if (user != null && path != '/logout') {
+        final access = ref.read(accountAccessProvider);
+        // A same-user background refresh must not unmount an unsaved editor.
+        final current = access.value;
+        final verified =
+            access.hasValue && !access.hasError && current?.userId == user;
+        final next = path == '/workspace' || authForm
+            ? authDestination(state.uri.queryParameters['next'])
+            : state.uri.toString();
+        final publicCatalog =
+            next == '/' ||
+            next.startsWith('/explore') ||
+            RegExp(r'^/products/[^/]+(?:/reviews)?$')
+                .hasMatch(Uri.parse(next).path);
+        if (!verified) {
+          // Preserve the customer's cached public catalog on network errors.
+          if (access.hasError && publicCatalog) {
+            return path == '/workspace' ? next : null;
+          }
+          return path == '/workspace'
+              ? null
+              : '/workspace?next=${Uri.encodeComponent(next)}';
+        }
+        if (current!.blocked) return path == '/workspace' ? '/account' : null;
+        final adminRoute = path == '/admin' || path.startsWith('/admin/');
+        if (current.admin) {
+          if (adminRoute) return null;
+          // Restore an authorized editor/detail deep link after the role check.
+          if ((path == '/workspace' || authForm) &&
+              (next == '/admin' || next.startsWith('/admin/'))) {
+            return next;
+          }
+          return '/admin';
+        }
+        if (adminRoute) return '/account';
+        if (path == '/workspace' || authForm) {
+          return next == '/admin' || next.startsWith('/admin/')
+              ? '/account'
+              : next;
+        }
       }
       return null;
     },
     routes: [
       GoRoute(
+        path: '/workspace',
+        builder: (context, state) => const WorkspaceEntryPage(),
+      ),
+      ShellRoute(
+        builder: (context, state, child) =>
+            AdminWorkspace(path: state.uri.path, child: child),
+        routes: [
+          GoRoute(
+            path: '/admin/reviews',
+            builder: (context, state) => const AdminReviewsPage(),
+          ),
+          GoRoute(
+            path: '/admin/users',
+            builder: (context, state) => const AdminUsersPage(),
+          ),
+          GoRoute(
+            path: '/admin/users/:id',
+            builder: (context, state) =>
+                AdminUserPage(targetId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/admin/orders',
+            builder: (context, state) => const MyOrdersPage(admin: true),
+          ),
+          GoRoute(
+            path: '/admin/orders/:orderId',
+            builder: (context, state) => OrderDetailPage(
+              orderId: state.pathParameters['orderId']!,
+              admin: true,
+            ),
+          ),
+          GoRoute(
+            path: '/admin',
+            builder: (context, state) => const AdminDashboardPage(),
+          ),
+          GoRoute(
+            path: '/admin/categories',
+            builder: (context, state) => const AdminCategoriesPage(),
+          ),
+          GoRoute(
+            path: '/admin/categories/new',
+            builder: (context, state) => const AdminCategoryFormPage(),
+          ),
+          GoRoute(
+            path: '/admin/categories/:id/edit',
+            builder: (context, state) => AdminCategoryFormPage(
+              categoryId: state.pathParameters['id'],
+              initialCategory: state.extra is AdminCategory
+                  ? state.extra! as AdminCategory
+                  : null,
+            ),
+          ),
+          GoRoute(
+            path: '/admin/products',
+            builder: (context, state) => const AdminProductsPage(),
+          ),
+          GoRoute(
+            path: '/admin/products/new',
+            builder: (context, state) => const AdminProductFormPage(),
+          ),
+          GoRoute(
+            path: '/admin/products/:id/edit',
+            builder: (context, state) => AdminProductFormPage(
+              productId: state.pathParameters['id'],
+              initialProduct: state.extra is AdminProduct
+                  ? state.extra! as AdminProduct
+                  : null,
+            ),
+          ),
+        ],
+      ),
+      GoRoute(
         path: '/favorites',
         builder: (context, state) => const FavoritesPage(),
-      ),
-      GoRoute(
-        path: '/admin/users',
-        builder: (context, state) => const AdminUsersPage(),
-      ),
-      GoRoute(
-        path: '/admin/users/:id',
-        builder: (context, state) =>
-            AdminUserPage(targetId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/products/:id/reviews',
@@ -123,23 +229,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/account/orders',
-        builder: (context, state) => const MyOrdersPage(),
+        builder: (context, state) => MyOrdersPage(
+          initialFilter: state.uri.queryParameters['status'] ?? 'all',
+        ),
       ),
       GoRoute(
         path: '/account/orders/:orderId',
         builder: (context, state) =>
             OrderDetailPage(orderId: state.pathParameters['orderId']!),
-      ),
-      GoRoute(
-        path: '/admin/orders',
-        builder: (context, state) => const MyOrdersPage(admin: true),
-      ),
-      GoRoute(
-        path: '/admin/orders/:orderId',
-        builder: (context, state) => OrderDetailPage(
-          orderId: state.pathParameters['orderId']!,
-          admin: true,
-        ),
       ),
       GoRoute(path: '/ai', builder: (context, state) => const AiPage()),
       GoRoute(
@@ -219,44 +316,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => AddressFormPage(
           addressId: state.pathParameters['id'],
           returnToSelection: state.uri.queryParameters['from'] == 'cart',
-        ),
-      ),
-      GoRoute(
-        path: '/admin',
-        builder: (context, state) => const AdminDashboardPage(),
-      ),
-      GoRoute(
-        path: '/admin/categories',
-        builder: (context, state) => const AdminCategoriesPage(),
-      ),
-      GoRoute(
-        path: '/admin/categories/new',
-        builder: (context, state) => const AdminCategoryFormPage(),
-      ),
-      GoRoute(
-        path: '/admin/categories/:id/edit',
-        builder: (context, state) => AdminCategoryFormPage(
-          categoryId: state.pathParameters['id'],
-          initialCategory: state.extra is AdminCategory
-              ? state.extra! as AdminCategory
-              : null,
-        ),
-      ),
-      GoRoute(
-        path: '/admin/products',
-        builder: (context, state) => const AdminProductsPage(),
-      ),
-      GoRoute(
-        path: '/admin/products/new',
-        builder: (context, state) => const AdminProductFormPage(),
-      ),
-      GoRoute(
-        path: '/admin/products/:id/edit',
-        builder: (context, state) => AdminProductFormPage(
-          productId: state.pathParameters['id'],
-          initialProduct: state.extra is AdminProduct
-              ? state.extra! as AdminProduct
-              : null,
         ),
       ),
     ],

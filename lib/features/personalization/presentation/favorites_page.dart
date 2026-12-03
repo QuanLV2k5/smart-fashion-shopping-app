@@ -40,7 +40,7 @@ class _FavoritesPageState extends ConsumerState<FavoritesPage> {
     final current = state.asData?.value;
     return StoreScaffold(
       title: 'Yêu thích',
-      selectedIndex: 2,
+      selectedIndex: 3,
       trailing: const CartButton(),
       child: RefreshIndicator(
         onRefresh: () async {

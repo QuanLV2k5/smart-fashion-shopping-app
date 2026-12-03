@@ -55,6 +55,7 @@ class StoreScaffold extends StatelessWidget {
                 ),
                 child: NavigationBar(
                   selectedIndex: selectedIndex,
+                  indicatorColor: AppColors.primary,
                   labelTextStyle: WidgetStatePropertyAll(
                     Theme.of(context).textTheme.bodySmall,
                   ),
@@ -64,8 +65,8 @@ class StoreScaffold extends StatelessWidget {
                         const [
                           '/',
                           '/explore',
-                          '/favorites',
                           '/ai',
+                          '/favorites',
                           '/account',
                         ][index],
                       );
@@ -82,13 +83,13 @@ class StoreScaffold extends StatelessWidget {
                       label: 'Khám phá',
                     ),
                     NavigationDestination(
+                      icon: Icon(Icons.auto_awesome_outlined),
+                      label: 'AI Stylist',
+                    ),
+                    NavigationDestination(
                       icon: Icon(Icons.favorite_border_rounded),
                       selectedIcon: Icon(Icons.favorite_rounded),
                       label: 'Yêu thích',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.auto_awesome_outlined),
-                      label: 'AI Stylist',
                     ),
                     NavigationDestination(
                       icon: Icon(Icons.person_outline_rounded),

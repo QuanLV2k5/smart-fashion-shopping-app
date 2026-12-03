@@ -6,6 +6,7 @@ import '../../../../core/theme/app_tokens.dart';
 import '../../domain/admin_models.dart';
 import '../admin_providers.dart';
 import '../widgets/admin_widgets.dart';
+import '../widgets/delete_catalog_button.dart';
 
 class AdminCategoriesPage extends ConsumerWidget {
   const AdminCategoriesPage({super.key});
@@ -25,10 +26,7 @@ class AdminCategoriesPage extends ConsumerWidget {
           ),
           backgroundColor: AppColors.ivory,
           elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded, color: AppColors.ink),
-            onPressed: () => context.pop(),
-          ),
+          automaticallyImplyLeading: false,
         ),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () => context.push('/admin/categories/new'),
@@ -163,17 +161,17 @@ class _CategoryTile extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Text(
-                        category.name,
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.ink,
-                        ),
+                    Text(
+                      category.name,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.ink,
                       ),
                     ),
+                    const SizedBox(height: 4),
                     AdminStatusBadge(
                       label: category.isActive ? 'Đang bật' : 'Đã tắt',
                       isActive: category.isActive,
@@ -190,17 +188,26 @@ class _CategoryTile extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.xs),
-          IconButton(
-            icon: const Icon(
-              Icons.edit_outlined,
-              size: 20,
-              color: AppColors.primary,
-            ),
-            tooltip: 'Sửa danh mục',
-            onPressed: () => context.push(
-              '/admin/categories/${category.id}/edit',
-              extra: category,
-            ),
+          Column(
+            children: [
+              DeleteCatalogButton(
+                id: category.id,
+                name: category.name,
+                category: true,
+              ),
+              IconButton(
+                icon: const Icon(
+                  Icons.edit_outlined,
+                  size: 20,
+                  color: AppColors.primary,
+                ),
+                tooltip: 'Sửa danh mục',
+                onPressed: () => context.push(
+                  '/admin/categories/${category.id}/edit',
+                  extra: category,
+                ),
+              ),
+            ],
           ),
         ],
       ),

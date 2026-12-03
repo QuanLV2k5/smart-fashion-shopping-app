@@ -50,7 +50,11 @@ class OrderDelivery {
 
 class OrderLine {
   OrderLine.fromJson(OrderJson json)
-    : name = orderField<String>(json, 'product_name'),
+    : productId = json['product_id'] as String?,
+      variantId = json['variant_id'] as String?,
+      productCode = json['product_code'] as String? ?? '',
+      reviewStatus = json['review_status'] as String?,
+      name = orderField<String>(json, 'product_name'),
       size = orderField<String>(json, 'size'),
       color = orderField<String>(json, 'color'),
       quantity = orderField<int>(json, 'quantity'),
@@ -59,6 +63,8 @@ class OrderLine {
         orderField<List<dynamic>>(json, 'image_paths').cast<String>(),
       );
 
+  final String? productId, variantId, reviewStatus;
+  final String productCode;
   final String name, size, color;
   final int quantity, total;
   final List<String> imagePaths;

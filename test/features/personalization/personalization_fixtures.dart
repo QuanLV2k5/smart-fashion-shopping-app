@@ -7,22 +7,24 @@ ReviewPage reviewPage({
   int stars = 0,
   String body = '',
   bool more = false,
+  String status = 'approved',
 }) => ReviewPage.fromJson({
   'product_name': 'Áo thun Essential',
-  'can_review': eligible,
+  'can_review': eligible && stars == 0,
   'orders_ready': true,
   'my_review': stars == 0
       ? null
       : {
           'id': 'r1',
+          'moderation_status': status,
           'rating': stars,
           'body': body,
           'created_at': '2026-11-22T00:00:00Z',
         },
-  'count': stars == 0 ? 0 : 1,
-  'average': stars,
+  'count': stars == 0 || status != 'approved' ? 0 : 1,
+  'average': status == 'approved' ? stars : 0,
   'has_more': more,
-  'items': stars == 0
+  'items': stars == 0 || status != 'approved'
       ? <Json>[]
       : [
           {
@@ -95,7 +97,12 @@ class FakePersonalizationRepository implements PersonalizationRepository {
     reviewWrites++;
     if (onReviewWrite != null) await onReviewWrite!();
     if (failSave) throw const PersonalizationFailure('SF_REQUEST_FAILED');
-    page = reviewPage(eligible: true, stars: rating, body: body);
+    page = reviewPage(
+      eligible: false,
+      stars: rating,
+      body: body,
+      status: 'pending',
+    );
   }
 
   @override

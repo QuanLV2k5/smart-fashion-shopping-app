@@ -6,6 +6,7 @@ import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/store_scaffold.dart';
 import '../../cart/presentation/widgets/cart_button.dart';
 import 'widgets/catalog_widgets.dart';
+import '../../sales/presentation/best_sellers_section.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -17,6 +18,11 @@ class HomePage extends StatelessWidget {
     selectedIndex: 0,
     child: CatalogBody(
       builder: (catalog) {
+        final arrivals = catalog.products.where((p) => p.isNew).toList()
+          ..sort((a, b) {
+            final recent = b.newArrivalUntil!.compareTo(a.newArrivalUntil!);
+            return recent == 0 ? a.code.compareTo(b.code) : recent;
+          });
         final featured = catalog.products
             .where(
               (p) => const {'SF01', 'SF02', 'SF05', 'SF07'}.contains(p.code),
@@ -32,29 +38,109 @@ class HomePage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 16,
             children: [
-              Text(
-                'BỘ SƯU TẬP HẰNG NGÀY',
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: AppColors.accent),
+              InkWell(
+                onTap: () => context.go('/explore'),
+                borderRadius: BorderRadius.circular(14),
+                child: Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppColors.outline),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.search_rounded, color: AppColors.muted),
+                      SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Tìm món đồ hợp phong cách của bạn',
+                          style: TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              Text(
-                'Đơn giản.\nĐúng chất bạn.',
-                style: Theme.of(context).textTheme.displaySmall,
+              ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: Stack(
+                  children: [
+                    Image.asset(
+                      'assets/images/catalog/campaign.png',
+                      height: 160,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      semanticLabel: 'Bộ sưu tập casual với tông màu tự nhiên',
+                    ),
+                    Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [
+                              Colors.black.withValues(alpha: .55),
+                              Colors.transparent,
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const Positioned(
+                      left: 16,
+                      bottom: 16,
+                      right: 16,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'BỘ SƯU TẬP HẰNG NGÀY',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              letterSpacing: 1,
+                            ),
+                          ),
+                          SizedBox(height: 8),
+                          Text(
+                            'Đơn giản.\nĐúng chất bạn.',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 24,
+                              height: 1.2,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              Image.asset(
-                'assets/images/catalog/campaign.png',
-                height: 230,
-                fit: BoxFit.cover,
-                semanticLabel: 'Bộ sưu tập casual với tông màu tự nhiên',
-              ),
-              FilledButton(
-                onPressed: () => context.go('/explore'),
-                child: const Text('Khám phá bộ sưu tập'),
-              ),
-              OutlinedButton.icon(
-                onPressed: () => context.push('/ai'),
-                icon: const Icon(Icons.auto_awesome_outlined),
-                label: const Text('Phối đồ AI'),
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: () => context.go('/explore'),
+                      child: const Text(
+                        'Khám phá bộ sưu tập',
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => context.push('/ai'),
+                      icon: const Icon(Icons.auto_awesome_outlined, size: 18),
+                      label: const Text('Phối đồ AI'),
+                    ),
+                  ),
+                ],
               ),
               CategoryStrip(
                 categories: catalog.categories,
@@ -63,6 +149,29 @@ class HomePage extends StatelessWidget {
                 onSelected: (id) =>
                     context.go('/explore?category=${Uri.encodeComponent(id!)}'),
               ),
+              if (arrivals.isNotEmpty) ...[
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Mới về',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                    ),
+                    const Icon(
+                      Icons.auto_awesome_rounded,
+                      color: AppColors.primary,
+                      size: 21,
+                    ),
+                  ],
+                ),
+                const Text(
+                  'Lựa chọn mới cho tủ đồ · Quần áo và phụ kiện vừa lên kệ.',
+                  style: TextStyle(color: AppColors.muted),
+                ),
+                ProductGrid(products: arrivals.take(6).toList()),
+              ],
+              BestSellersSection(catalog: catalog),
               if (casual.length == 2)
                 Material(
                   color: AppColors.sage,

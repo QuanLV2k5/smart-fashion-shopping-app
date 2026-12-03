@@ -6,8 +6,6 @@ import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/store_scaffold.dart';
 import '../../profile/presentation/profile_providers.dart';
 import '../../profile/presentation/widgets/avatar_selector_sheet.dart';
-import '../../admin/presentation/admin_providers.dart';
-import '../../orders/presentation/orders_providers.dart';
 import 'auth_controller.dart';
 import 'auth_providers.dart';
 import 'widgets/auth_widgets.dart';
@@ -62,11 +60,6 @@ class AccountPage extends ConsumerWidget {
     }
 
     final profileAsync = ref.watch(userProfileProvider);
-    final isCatalogAdmin = ref.watch(isCurrentUserAdminProvider);
-    final isOrderAdmin =
-        ref.watch(adminOrderAccessProvider(user.id)).asData?.value == true;
-    final access = ref.watch(accountAccessProvider).value;
-    final isUserAdmin = access?.userId == user.id && access?.admin == true;
     final loadedProfile = profileAsync.asData?.value;
     final profile = loadedProfile?.id == user.id ? loadedProfile : null;
 
@@ -177,6 +170,67 @@ class AccountPage extends ConsumerWidget {
 
             // Các mục quản lý (Figma Account 4:265)
             Container(
+              padding: const EdgeInsets.all(16),
+              margin: const EdgeInsets.only(bottom: 16),
+              decoration: BoxDecoration(
+                color: AppColors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.outline),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Đơn mua',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final item in const [
+                        (
+                          'processing',
+                          'Đang xử lý',
+                          Icons.inventory_2_outlined,
+                        ),
+                        (
+                          'shipping',
+                          'Đang giao',
+                          Icons.local_shipping_outlined,
+                        ),
+                        ('completed', 'Đã giao', Icons.task_alt_rounded),
+                      ])
+                        Expanded(
+                          child: InkWell(
+                            onTap: () => context.push(
+                              '/account/orders?status=${item.$1}',
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 8,
+                                horizontal: 4,
+                              ),
+                              child: Column(
+                                children: [
+                                  Icon(item.$3, color: AppColors.primary),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    item.$2,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(fontSize: 12),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            Container(
               decoration: BoxDecoration(
                 color: AppColors.white,
                 border: Border.all(color: AppColors.outline),
@@ -204,33 +258,6 @@ class AccountPage extends ConsumerWidget {
                     subtitle: 'Những món bạn đã lưu',
                     onTap: () => context.push('/favorites'),
                   ),
-                  if (isCatalogAdmin) ...[
-                    const Divider(height: 1, color: AppColors.outline),
-                    _AccountMenuItem(
-                      icon: Icons.admin_panel_settings_outlined,
-                      title: 'Quản trị cửa hàng',
-                      subtitle: 'Quản lý sản phẩm, danh mục & kho',
-                      onTap: () => context.push('/admin'),
-                    ),
-                  ],
-                  if (isOrderAdmin) ...[
-                    const Divider(height: 1, color: AppColors.outline),
-                    _AccountMenuItem(
-                      icon: Icons.assignment_outlined,
-                      title: 'Quản lý đơn hàng',
-                      subtitle: 'Duyệt và cập nhật trạng thái đơn',
-                      onTap: () => context.push('/admin/orders'),
-                    ),
-                  ],
-                  if (isUserAdmin) ...[
-                    const Divider(height: 1, color: AppColors.outline),
-                    _AccountMenuItem(
-                      icon: Icons.manage_accounts_outlined,
-                      title: 'Quản lý người dùng',
-                      subtitle: 'Hồ sơ và trạng thái truy cập',
-                      onTap: () => context.push('/admin/users'),
-                    ),
-                  ],
                 ],
               ),
             ),
@@ -328,9 +355,12 @@ class LogoutPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(logoutControllerProvider);
     final error = authErrorNotice(state);
+    final home = ref.watch(accountAccessProvider).asData?.value.admin == true
+        ? '/admin'
+        : '/account';
     return AuthScaffold(
       title: 'Đăng xuất',
-      onBack: state.isLoading ? null : () => context.go('/account'),
+      onBack: state.isLoading ? null : () => context.go(home),
       action: AuthButton(
         'Đăng xuất',
         loading: state.isLoading,
@@ -350,7 +380,7 @@ class LogoutPage extends ConsumerWidget {
         AuthButton(
           'Tiếp tục ở lại',
           secondary: true,
-          onPressed: state.isLoading ? null : () => context.go('/account'),
+          onPressed: state.isLoading ? null : () => context.go(home),
         ),
       ],
     );
