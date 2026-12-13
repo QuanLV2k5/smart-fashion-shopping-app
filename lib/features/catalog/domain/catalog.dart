@@ -36,6 +36,7 @@ class CatalogProduct {
     required this.priceVnd,
     required List<String> imageUrls,
     required List<ProductVariant> variants,
+    this.newArrivalUntil,
   }) : imageUrls = List.unmodifiable(imageUrls),
        variants = List.unmodifiable(variants);
   final String id;
@@ -45,6 +46,8 @@ class CatalogProduct {
   final String description;
   final String material;
   final int priceVnd;
+  final DateTime? newArrivalUntil;
+  bool get isNew => newArrivalUntil?.isAfter(DateTime.now().toUtc()) ?? false;
   final List<String> imageUrls;
   final List<ProductVariant> variants;
   bool get inStock => variants.any((v) => v.stock > 0);

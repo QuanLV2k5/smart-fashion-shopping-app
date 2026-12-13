@@ -402,7 +402,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.check), findsOneWidget);
     expect(container.read(addressBookProvider).requireValue.selected, isNull);
-    await tapText(tester, 'Giỏ');
+    await tester.tap(find.byTooltip('Giỏ hàng'));
+    await tester.pumpAndSettle();
     expect(container.read(addressBookProvider).requireValue.selected, isNull);
     await tapText(tester, 'Chọn địa chỉ giao hàng');
     expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
@@ -532,7 +533,8 @@ void main() {
         isFalse,
       );
       await capture(tester, 'address-edit-390');
-      await tapText(tester, 'Giỏ');
+      await tester.tap(find.byTooltip('Giỏ hàng'));
+      await tester.pumpAndSettle();
       expect(
         container
             .read(appRouterProvider)

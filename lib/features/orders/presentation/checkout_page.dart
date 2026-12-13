@@ -3,15 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/formatters/money.dart';
-import '../../../core/services/supabase_provider.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/shop_page_scaffold.dart';
 import '../../addresses/presentation/address_providers.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../cart/presentation/cart_providers.dart';
-import '../../catalog/data/supabase_catalog_repository.dart';
 import '../domain/checkout.dart';
 import 'checkout_providers.dart';
+import 'widgets/order_widgets.dart';
 
 class CheckoutPage extends ConsumerWidget {
   const CheckoutPage({super.key});
@@ -147,35 +146,11 @@ class _Checkout extends ConsumerWidget {
   }
 }
 
-class OrderLineTile extends ConsumerWidget {
+class OrderLineTile extends StatelessWidget {
   const OrderLineTile(this.line, {super.key});
   final OrderLine line;
-
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final client = ref.watch(supabaseClientProvider);
-    final image = client == null || line.imagePaths.isEmpty
-        ? null
-        : catalogImageUrl(client, line.imagePaths.first);
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: image == null
-          ? const Icon(Icons.checkroom_outlined)
-          : SizedBox(
-              width: 52,
-              height: 52,
-              child: Image.network(
-                image,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const Icon(Icons.checkroom_outlined),
-              ),
-            ),
-      title: Text(line.name),
-      subtitle: Text(
-        '${line.color} · ${line.size} · SL ${line.quantity}\n${formatVnd(line.total)}',
-      ),
-    );
-  }
+  Widget build(BuildContext context) => OrderProductRow(line);
 }
 
 class OrderTotalsView extends StatelessWidget {

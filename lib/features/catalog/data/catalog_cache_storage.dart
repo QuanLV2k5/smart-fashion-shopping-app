@@ -32,6 +32,7 @@ class CatalogCacheStorage {
             'description': p.description,
             'material': p.material,
             'price_vnd': p.priceVnd,
+            'new_arrival_until': p.newArrivalUntil?.toIso8601String(),
             'image_urls': p.imageUrls,
             'variants': p.variants.map((v) {
               return {
@@ -100,6 +101,9 @@ class CatalogCacheStorage {
           description: m['description'] as String? ?? '',
           material: m['material'] as String? ?? '',
           priceVnd: (m['price_vnd'] as num?)?.toInt() ?? 0,
+          newArrivalUntil: DateTime.tryParse(
+            m['new_arrival_until'] as String? ?? '',
+          ),
           imageUrls: imageUrls,
           variants: variants,
         );

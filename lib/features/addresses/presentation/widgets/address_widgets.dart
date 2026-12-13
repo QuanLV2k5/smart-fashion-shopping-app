@@ -7,10 +7,10 @@ class AddressCartLink extends StatelessWidget {
   const AddressCartLink({super.key});
 
   @override
-  Widget build(BuildContext context) => TextButton(
-    style: TextButton.styleFrom(padding: EdgeInsets.zero),
+  Widget build(BuildContext context) => IconButton(
+    tooltip: 'Giỏ hàng',
     onPressed: () => context.go('/cart'),
-    child: const Text('Giỏ'),
+    icon: const Icon(Icons.shopping_cart_outlined),
   );
 }
 

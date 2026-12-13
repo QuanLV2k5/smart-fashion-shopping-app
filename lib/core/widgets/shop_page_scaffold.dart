@@ -13,6 +13,7 @@ class ShopPageScaffold extends StatelessWidget {
     this.trailing,
     this.footer,
     this.navigation,
+    this.showBack = true,
     super.key,
   });
   final String title;
@@ -21,6 +22,7 @@ class ShopPageScaffold extends StatelessWidget {
   final Widget? trailing;
   final Widget? footer;
   final Widget? navigation;
+  final bool showBack;
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
@@ -39,14 +41,16 @@ class ShopPageScaffold extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      IconButton(
-                        tooltip: 'Quay lại',
-                        onPressed: onBack,
-                        icon: const Icon(
-                          Icons.chevron_left,
-                          color: AppColors.primary,
+                      if (!showBack) const SizedBox(width: 48),
+                      if (showBack)
+                        IconButton(
+                          tooltip: 'Quay lại',
+                          onPressed: onBack,
+                          icon: const Icon(
+                            Icons.chevron_left,
+                            color: AppColors.primary,
+                          ),
                         ),
-                      ),
                       Expanded(
                         child: Text(
                           title,

@@ -55,10 +55,11 @@ class AiBottomNavigation extends StatelessWidget {
   const AiBottomNavigation({super.key});
   @override
   Widget build(BuildContext context) => NavigationBar(
-    selectedIndex: 3,
+    selectedIndex: 2,
+    indicatorColor: AppColors.primary,
     onDestinationSelected: (i) {
-      if (i != 3) {
-        context.go(const ['/', '/explore', '/favorites', '/ai', '/account'][i]);
+      if (i != 2) {
+        context.go(const ['/', '/explore', '/ai', '/favorites', '/account'][i]);
       }
     },
     destinations: const [
@@ -68,12 +69,12 @@ class AiBottomNavigation extends StatelessWidget {
       ),
       NavigationDestination(icon: Icon(Icons.search), label: 'Khám phá'),
       NavigationDestination(
-        icon: Icon(Icons.favorite_border_rounded),
-        label: 'Yêu thích',
-      ),
-      NavigationDestination(
         icon: Icon(Icons.auto_awesome_outlined),
         label: 'AI Stylist',
+      ),
+      NavigationDestination(
+        icon: Icon(Icons.favorite_border_rounded),
+        label: 'Yêu thích',
       ),
       NavigationDestination(
         icon: Icon(Icons.person_outline),

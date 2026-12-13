@@ -9,6 +9,27 @@ class SupabaseOrdersRepository implements OrdersRepository {
   final SupabaseClient? client;
 
   @override
+  Future<void> reorder(String userId, String orderId, String requestId) async {
+    final backend = client;
+    final session = backend?.auth.currentSession;
+    if (backend == null || session?.user.id != userId) {
+      throw const OrdersFailure('SF_AUTH_REQUIRED');
+    }
+    try {
+      await backend
+          .rpc<dynamic>(
+            'reorder_order',
+            params: {'p_order_id': orderId, 'p_request_id': requestId},
+          )
+          .setHeader('Authorization', 'Bearer ${session!.accessToken}')
+          .retry(enabled: false)
+          .timeout(const Duration(seconds: 25));
+    } on PostgrestException catch (e) {
+      throw OrdersFailure(e.message);
+    }
+  }
+
+  @override
   Future<OrdersResult> list(
     String userId,
     String filter,

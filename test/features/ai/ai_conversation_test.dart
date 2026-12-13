@@ -71,7 +71,7 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
-  testWidgets('AI navigation includes favorites and keeps AI beside Account', (
+  testWidgets('AI navigation includes favorites and places AI in the center', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -88,13 +88,13 @@ void main() {
     expect(labels, [
       'Trang chủ',
       'Khám phá',
-      'Yêu thích',
       'AI Stylist',
+      'Yêu thích',
       'Tài khoản',
     ]);
     expect(
       tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-      3,
+      2,
     );
   });
 }

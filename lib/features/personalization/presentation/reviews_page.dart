@@ -1,3 +1,5 @@
+import 'widgets/review_stars.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +11,7 @@ import '../../catalog/presentation/catalog_providers.dart';
 import '../../catalog/presentation/widgets/catalog_widgets.dart';
 import '../domain/personalization.dart';
 import 'personalization_providers.dart';
+import '../../orders/presentation/orders_providers.dart';
 
 class ReviewsPage extends ConsumerWidget {
   const ReviewsPage({required this.productId, super.key});
@@ -81,7 +84,7 @@ class _ReviewsState extends ConsumerState<_Reviews> {
               ),
               const SizedBox(height: 16),
               const Text(
-                'Bạn có thể viết đánh giá khi đơn hàng có sản phẩm này đã hoàn tất.',
+                'Bạn có thể viết đánh giá khi đơn hàng có sản phẩm này đã giao.',
                 style: TextStyle(color: AppColors.muted),
               ),
               if (widget.userId == null)
@@ -94,7 +97,10 @@ class _ReviewsState extends ConsumerState<_Reviews> {
                     child: const Text('Đăng nhập để viết đánh giá'),
                   ),
                 ),
-              for (final review in page.reviews)
+              if (page.mine != null) _OwnReview(page.mine!),
+              for (final review in page.reviews.where(
+                (r) => r.id != page.mine?.id,
+              ))
                 Padding(
                   padding: const EdgeInsets.only(top: 16),
                   child: Card(
@@ -108,13 +114,7 @@ class _ReviewsState extends ConsumerState<_Reviews> {
                             review.author,
                             style: Theme.of(context).textTheme.labelLarge,
                           ),
-                          Text(
-                            '${'★' * review.rating}${'☆' * (5 - review.rating)}',
-                            style: const TextStyle(
-                              color: AppColors.accent,
-                              fontSize: 22,
-                            ),
-                          ),
+                          ReviewStars(review.rating),
                           const Text(
                             'Đã mua hàng',
                             style: TextStyle(
@@ -161,7 +161,7 @@ class _ReviewsState extends ConsumerState<_Reviews> {
           ],
         ),
       ),
-      footer: page?.canReview == true && !state.isLoading
+      footer: page?.canReview == true && page?.mine == null && !state.isLoading
           ? SizedBox(
               width: double.infinity,
               child: FilledButton(
@@ -169,9 +169,7 @@ class _ReviewsState extends ConsumerState<_Reviews> {
                   await context.push('/products/${widget.productId}/review');
                   if (mounted) ref.invalidate(provider);
                 },
-                child: Text(
-                  page?.mine == null ? 'Viết đánh giá' : 'Sửa đánh giá của bạn',
-                ),
+                child: const Text('Viết đánh giá'),
               ),
             )
           : null,
@@ -238,6 +236,8 @@ class _ReviewFormState extends ConsumerState<_ReviewForm> {
           );
       if (!active) return;
       ref.invalidate(reviewsProvider);
+      ref.invalidate(ordersListProvider);
+      ref.invalidate(orderDetailProvider);
       setState(() => sent = true);
     } catch (error) {
       if (active) setState(() => message = personalizationMessage(error));
@@ -283,7 +283,9 @@ class _ReviewFormState extends ConsumerState<_ReviewForm> {
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 16),
-            const Text('Đánh giá đã được lưu và hiển thị trên sản phẩm.'),
+            const Text(
+              'Đánh giá đã được gửi và đang chờ admin duyệt. Chỉ đánh giá được duyệt mới hiển thị công khai trên sản phẩm.',
+            ),
           ] else ...[
             if (state.hasError)
               CatalogMessage(
@@ -313,11 +315,12 @@ class _ReviewFormState extends ConsumerState<_ReviewForm> {
                 ],
               ),
               const SizedBox(height: 24),
-              if (!page.canReview)
+              if (page.mine != null) _OwnReview(page.mine!),
+              if (!page.canReview && page.mine == null)
                 const ShopNotice(
-                  'Chỉ được đánh giá sản phẩm trong đơn đã hoàn tất của chính bạn.',
+                  'Chỉ được đánh giá sản phẩm trong đơn đã giao của chính bạn.',
                 )
-              else ...[
+              else if (page.canReview && page.mine == null) ...[
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -351,7 +354,7 @@ class _ReviewFormState extends ConsumerState<_ReviewForm> {
                 ),
                 const SizedBox(height: 16),
                 const Text(
-                  'Chỉ dành cho sản phẩm trong đơn đã hoàn tất. Mỗi sản phẩm có một đánh giá của bạn; gửi lại sẽ cập nhật đánh giá đó.',
+                  'Chỉ dành cho sản phẩm trong đơn đã giao. Mỗi khách hàng đánh giá một lần cho mỗi sản phẩm; đánh giá sẽ chờ admin duyệt.',
                   style: TextStyle(color: AppColors.muted, fontSize: 12),
                 ),
               ],
@@ -361,7 +364,7 @@ class _ReviewFormState extends ConsumerState<_ReviewForm> {
       ),
       footer: SizedBox(
         width: double.infinity,
-        child: sent
+        child: sent || page?.mine != null
             ? FilledButton(
                 onPressed: () => context.pushReplacement(
                   '/products/${widget.productId}/reviews',
@@ -381,12 +384,54 @@ class _ReviewFormState extends ConsumerState<_ReviewForm> {
                       ? 'Đang gửi…'
                       : rating == 0
                       ? 'Chọn số sao để gửi đánh giá'
-                      : page?.mine == null
-                      ? 'Gửi đánh giá'
-                      : 'Cập nhật đánh giá',
+                      : 'Gửi đánh giá',
                 ),
               ),
       ),
     );
   }
+}
+
+class _OwnReview extends StatelessWidget {
+  const _OwnReview(this.review);
+  final ProductReview review;
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.symmetric(vertical: 16),
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: AppColors.sage,
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Đánh giá của bạn',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: 8),
+        ReviewStars(review.rating),
+        if (review.body.isNotEmpty) Text(review.body),
+        const SizedBox(height: 10),
+        Text(
+          review.statusLabel,
+          style: const TextStyle(
+            fontWeight: FontWeight.w700,
+            color: AppColors.primary,
+          ),
+        ),
+        if (review.status == 'pending')
+          const Text(
+            'Đánh giá đang chờ admin duyệt, chưa hiển thị với khách hàng khác.',
+          ),
+        if (review.note.isNotEmpty) Text('Phản hồi từ shop: ${review.note}'),
+        const SizedBox(height: 6),
+        const Text(
+          'Mỗi sản phẩm chỉ được đánh giá một lần.',
+          style: TextStyle(color: AppColors.muted, fontSize: 12),
+        ),
+      ],
+    ),
+  );
 }

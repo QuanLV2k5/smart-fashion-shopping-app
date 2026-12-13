@@ -118,6 +118,13 @@ final adminProductsProvider = FutureProvider.autoDispose<List<AdminProduct>>((
       );
 });
 
+/// Overview does not inherit the Products tab's search/category filter.
+final adminOverviewProductsProvider =
+    FutureProvider.autoDispose<List<AdminProduct>>((ref) {
+      ref.watch(authenticatedUserIdProvider);
+      return ref.watch(adminRepositoryProvider).fetchProducts();
+    });
+
 /// Provider chi tiết một sản phẩm theo ID
 final adminProductDetailProvider = FutureProvider.autoDispose
     .family<AdminProduct?, String>((ref, productId) async {

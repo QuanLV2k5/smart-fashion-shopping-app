@@ -22,7 +22,8 @@ class AdminOrdersGate extends ConsumerWidget {
     }
     return ShopPageScaffold(
       title: 'Quản lý đơn hàng',
-      onBack: () => context.canPop() ? context.pop() : context.go('/account'),
+      showBack: false,
+      onBack: () => context.canPop() ? context.pop() : context.go('/admin'),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [

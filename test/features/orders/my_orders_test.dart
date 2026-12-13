@@ -40,6 +40,9 @@ OrdersResult page(String number, {bool more = false}) => OrdersResult.fromJson({
 });
 
 class OrdersBackend implements OrdersRepository {
+  bool includeProductIds = false;
+  @override
+  Future<void> reorder(String userId, String orderId, String requestId) async {}
   Completer<OrdersResult>? nextPage;
   final calls = <(String, String, OrderJson?)>[];
   final adminCalls = <String>[];
@@ -91,6 +94,8 @@ class OrdersBackend implements OrdersRepository {
       'items': [
         {
           'product_name': 'Áo từ snapshot',
+          'product_id': includeProductIds ? 'SF01' : null,
+          'product_code': includeProductIds ? 'SF01' : '',
           'color': 'Trắng',
           'size': 'M',
           'quantity': 1,

@@ -11,12 +11,19 @@ class FavoriteEntry {
 
 class ProductReview {
   ProductReview.fromJson(Json json)
-    : id = json['id'] as String,
+    : status = json['moderation_status'] as String? ?? 'approved',
+      note = json['moderation_note'] as String? ?? '',
+      id = json['id'] as String,
       rating = json['rating'] as int,
       body = json['body'] as String,
       author = json['author_name'] as String? ?? 'Người mua hàng',
       createdAt = DateTime.parse(json['created_at'] as String);
-  final String id, body, author;
+  final String id, body, author, status, note;
+  String get statusLabel => switch (status) {
+    'pending' => 'Chờ duyệt',
+    'rejected' => 'Chưa được duyệt',
+    _ => 'Đã công khai',
+  };
   final int rating;
   final DateTime createdAt;
 }
@@ -112,7 +119,11 @@ class PersonalizationFailure implements Exception {
     'SF_USER_NOT_FOUND' => 'Không tìm thấy người dùng.',
     'SF_PRODUCT_UNAVAILABLE' => 'Sản phẩm hiện không còn được bán.',
     'SF_REVIEW_PURCHASE_REQUIRED' =>
-      'Bạn chỉ được đánh giá sản phẩm trong đơn đã hoàn tất của mình.',
+      'Bạn chỉ được đánh giá sản phẩm trong đơn đã giao của mình.',
+    'SF_REVIEW_ALREADY_SUBMITTED' =>
+      'Bạn đã đánh giá sản phẩm này. Mỗi sản phẩm chỉ được đánh giá một lần.',
+    'SF_REVIEW_VERSION_CONFLICT' =>
+      'Đánh giá đã thay đổi. Hãy tải lại trước khi duyệt.',
     'SF_INVALID_REVIEW' => 'Chọn từ 1 đến 5 sao; nhận xét tối đa 1.000 ký tự.',
     'SF_FAVORITES_LIMIT' =>
       'Danh sách đã có 200 sản phẩm. Hãy bỏ bớt trước khi thêm.',

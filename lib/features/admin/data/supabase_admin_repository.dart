@@ -10,6 +10,31 @@ class SupabaseAdminRepository implements AdminRepository {
   const SupabaseAdminRepository(this.client);
   final SupabaseClient? client;
 
+  Future<void> _delete(String function, String parameter, String id) async {
+    try {
+      await _requireClient()
+          .rpc<dynamic>(function, params: {parameter: id})
+          .timeout(const Duration(seconds: 25));
+    } on PostgrestException catch (e) {
+      throw AdminFailure(
+        e.message == 'SF_CATEGORY_HAS_PRODUCTS'
+            ? 'Danh mục còn sản phẩm. Hãy chuyển hoặc xóa các sản phẩm trước.'
+            : 'Chưa xóa được dữ liệu. Vui lòng tải lại và thử lại.',
+      );
+    } catch (_) {
+      throw const AdminFailure(
+        'Chưa xác nhận được kết quả xóa. Hãy tải lại danh sách trước khi thử lại.',
+      );
+    }
+  }
+
+  @override
+  Future<void> deleteProduct(String id) =>
+      _delete('delete_admin_product', 'p_product_id', id);
+  @override
+  Future<void> deleteCategory(String id) =>
+      _delete('delete_admin_category', 'p_category_id', id);
+
   SupabaseClient _requireClient() {
     final backend = client;
     if (backend == null) {

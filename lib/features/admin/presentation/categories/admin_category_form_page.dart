@@ -28,6 +28,7 @@ class _AdminCategoryFormPageState extends ConsumerState<AdminCategoryFormPage> {
   late final TextEditingController _slugController;
   late bool _isActive;
   bool _autoSlug = true;
+  bool _loadedFromServer = false;
 
   @override
   void initState() {
@@ -100,7 +101,7 @@ class _AdminCategoryFormPageState extends ConsumerState<AdminCategoryFormPage> {
           backgroundColor: AppColors.primary,
         ),
       );
-      context.pop();
+      context.canPop() ? context.pop() : context.go('/admin/categories');
     }
   }
 
@@ -110,6 +111,58 @@ class _AdminCategoryFormPageState extends ConsumerState<AdminCategoryFormPage> {
         widget.categoryId != null || widget.initialCategory != null;
     final state = ref.watch(adminCategoryControllerProvider);
     final isLoading = state.isLoading;
+
+    // Browser refresh/deep links do not have the optional in-memory route extra.
+    if (widget.categoryId != null && widget.initialCategory == null) {
+      final categories = ref.watch(adminCategoriesProvider);
+      final matches = categories.asData?.value
+          .where((item) => item.id == widget.categoryId)
+          .toList();
+      if (categories.isLoading ||
+          categories.hasError ||
+          matches?.isEmpty != false) {
+        return AdminGuard(
+          child: Scaffold(
+            appBar: AppBar(
+              title: const Text('Chỉnh sửa Danh mục'),
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back_rounded),
+                onPressed: () => context.canPop()
+                    ? context.pop()
+                    : context.go('/admin/categories'),
+              ),
+            ),
+            body: Center(
+              child: categories.isLoading
+                  ? const CircularProgressIndicator()
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          categories.hasError
+                              ? 'Chưa tải được danh mục.'
+                              : 'Không tìm thấy danh mục.',
+                        ),
+                        TextButton(
+                          onPressed: () =>
+                              ref.invalidate(adminCategoriesProvider),
+                          child: const Text('Thử lại'),
+                        ),
+                      ],
+                    ),
+            ),
+          ),
+        );
+      }
+      if (!_loadedFromServer) {
+        final category = matches!.single;
+        _nameController.text = category.name;
+        _slugController.text = category.slug;
+        _isActive = category.isActive;
+        _autoSlug = false;
+        _loadedFromServer = true;
+      }
+    }
 
     return AdminGuard(
       title: isEditing ? 'Chỉnh sửa Danh mục' : 'Thêm Danh mục mới',
@@ -127,7 +180,9 @@ class _AdminCategoryFormPageState extends ConsumerState<AdminCategoryFormPage> {
           elevation: 0,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_rounded, color: AppColors.ink),
-            onPressed: () => context.pop(),
+            onPressed: () => context.canPop()
+                ? context.pop()
+                : context.go('/admin/categories'),
           ),
         ),
         body: SingleChildScrollView(

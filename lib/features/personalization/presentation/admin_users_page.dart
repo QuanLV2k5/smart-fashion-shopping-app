@@ -23,7 +23,8 @@ class UsersAdminGate extends ConsumerWidget {
     }
     return ShopPageScaffold(
       title: 'Người dùng',
-      onBack: () => context.canPop() ? context.pop() : context.go('/account'),
+      showBack: false,
+      onBack: () => context.canPop() ? context.pop() : context.go('/admin'),
       body: Padding(
         padding: const EdgeInsets.all(24),
         child: access.isLoading
@@ -81,11 +82,8 @@ class _UsersListState extends ConsumerState<_UsersList> {
     final page = state.asData?.value;
     return ShopPageScaffold(
       title: 'Người dùng',
-      onBack: () => context.canPop() ? context.pop() : context.go('/account'),
-      trailing: TextButton(
-        onPressed: () => context.go('/'),
-        child: const Text('Shop'),
-      ),
+      showBack: false,
+      onBack: () => context.canPop() ? context.pop() : context.go('/admin'),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(provider);
@@ -182,10 +180,6 @@ class _UsersListState extends ConsumerState<_UsersList> {
                 ),
               ),
             const SizedBox(height: 24),
-            FilledButton(
-              onPressed: () => context.go('/'),
-              child: const Text('Quay lại cửa hàng'),
-            ),
           ],
         ),
       ),

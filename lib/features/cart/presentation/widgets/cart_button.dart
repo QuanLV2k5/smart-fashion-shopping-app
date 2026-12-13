@@ -12,15 +12,13 @@ class CartButton extends ConsumerWidget {
     final count = userId == null
         ? 0
         : ref.watch(cartProvider(userId)).value?.totalQuantity ?? 0;
-    return Tooltip(
-      message: 'Giỏ hàng',
-      child: TextButton(
-        onPressed: () => context.push('/cart'),
-        child: Badge(
-          isLabelVisible: count > 0,
-          label: Text(count > 99 ? '99+' : '$count'),
-          child: const Text('Giỏ'),
-        ),
+    return IconButton(
+      tooltip: 'Giỏ hàng',
+      onPressed: () => context.push('/cart'),
+      icon: Badge(
+        isLabelVisible: count > 0,
+        label: Text(count > 99 ? '99+' : '$count'),
+        child: const Icon(Icons.shopping_cart_outlined),
       ),
     );
   }

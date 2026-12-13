@@ -1,6 +1,9 @@
 import 'admin_models.dart';
 
 abstract interface class AdminRepository {
+  Future<void> deleteProduct(String id);
+  Future<void> deleteCategory(String id);
+
   /// Lấy danh sách toàn bộ danh mục (bao gồm cả danh mục tạm ẩn).
   Future<List<AdminCategory>> fetchCategories();
 

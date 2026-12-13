@@ -26,6 +26,18 @@ class FakeAdminRepository implements AdminRepository {
     }
   }
 
+  @override
+  Future<void> deleteCategory(String id) async {
+    if (products.any((p) => p.categoryId == id)) {
+      throw const AdminFailure('Danh mục còn sản phẩm.');
+    }
+    categories.removeWhere((c) => c.id == id);
+  }
+
+  @override
+  Future<void> deleteProduct(String id) async =>
+      products.removeWhere((p) => p.id == id);
+
   final List<AdminCategory> categories;
   final List<AdminProduct> products;
   final Map<String, AdminVariant> variantStore = {};
@@ -401,11 +413,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Quản trị cửa hàng'), findsOneWidget);
-      expect(find.text('Bảng điều khiển Admin'), findsOneWidget);
-      expect(find.text('Quản lý Sản phẩm & Kho'), findsOneWidget);
-      expect(find.text('Quản lý Danh mục'), findsOneWidget);
-      expect(find.text('1'), findsNWidgets(2)); // 1 product, 1 category
+      expect(find.text('Tổng quan cửa hàng'), findsOneWidget);
+      expect(find.text('Cùng vận hành cửa hàng'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Đang hiển thị'),
+        180,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('1'), findsWidgets);
     });
   });
 
